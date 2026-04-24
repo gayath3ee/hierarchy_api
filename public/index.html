@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BFHL Hierarchy Tester</title>
+    <style>
+      :root {
+        --bg: #f2f4f8;
+        --card: #ffffff;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #d1d5db;
+        --primary: #0b5fff;
+        --primary-hover: #0046cc;
+        --error: #b00020;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: linear-gradient(180deg, #f9fafb 0%, #eef2f7 100%);
+        color: var(--text);
+      }
+
+      .page {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .card {
+        width: min(780px, 100%);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 6px 20px rgba(17, 24, 39, 0.08);
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-size: 1.4rem;
+      }
+
+      p {
+        margin: 0 0 14px;
+        color: var(--muted);
+      }
+
+      label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 130px;
+        resize: vertical;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.95rem;
+      }
+
+      button {
+        margin-top: 12px;
+        background: var(--primary);
+        color: #ffffff;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 16px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      button:hover {
+        background: var(--primary-hover);
+      }
+
+      .error {
+        margin-top: 12px;
+        color: var(--error);
+        font-weight: 600;
+      }
+
+      pre {
+        margin-top: 12px;
+        background: #0f172a;
+        color: #e2e8f0;
+        border-radius: 8px;
+        padding: 12px;
+        overflow-x: auto;
+        min-height: 140px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="card">
+        <h1>BFHL Hierarchy API Tester</h1>
+        <p>Enter a JSON array of edges and send it to POST /bfhl.</p>
+
+        <form id="bfhl-form">
+          <label for="input-data">Data array</label>
+          <textarea id="input-data" spellcheck="false">[
+  "A->B",
+  "A->C",
+  "B->D"
+]</textarea>
+          <button type="submit">Submit</button>
+        </form>
+
+        <div class="error" id="error-message" role="alert"></div>
+        <pre id="response-output">Response will appear here...</pre>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("bfhl-form");
+      const inputData = document.getElementById("input-data");
+      const errorMessage = document.getElementById("error-message");
+      const responseOutput = document.getElementById("response-output");
+
+      async function parseJsonResponse(response) {
+        try {
+          return await response.json();
+        } catch (error) {
+          return null;
+        }
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        errorMessage.textContent = "";
+        responseOutput.textContent = "Loading...";
+
+        let parsedArray;
+        try {
+          parsedArray = JSON.parse(inputData.value);
+          if (!Array.isArray(parsedArray)) {
+            throw new Error("Input must be a JSON array.");
+          }
+        } catch (error) {
+          responseOutput.textContent = "Response will appear here...";
+          errorMessage.textContent = error.message;
+          return;
+        }
+
+        try {
+          const response = await fetch("/bfhl", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ data: parsedArray })
+          });
+
+          const body = await parseJsonResponse(response);
+
+          if (!response.ok) {
+            const message = body && body.error ? body.error : "Request failed.";
+            throw new Error(message);
+          }
+
+          responseOutput.textContent = JSON.stringify(body, null, 2);
+        } catch (error) {
+          responseOutput.textContent = "Response will appear here...";
+          errorMessage.textContent = error.message;
+        }
+      });
+    </script>
+  </body>
+</html>
