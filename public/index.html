@@ -106,7 +106,7 @@
     <main class="page">
       <section class="card">
         <h1>BFHL Hierarchy API Tester</h1>
-        <p>Enter a JSON array of edges and send it to POST /bfhl.</p>
+        <p>Enter a JSON array of edges and send it to POST https://hierarchy-api-7luk.onrender.com/bfhl.</p>
 
         <form id="bfhl-form">
           <label for="input-data">Data array</label>
@@ -128,6 +128,7 @@
       const inputData = document.getElementById("input-data");
       const errorMessage = document.getElementById("error-message");
       const responseOutput = document.getElementById("response-output");
+      const apiUrl = "https://hierarchy-api-7luk.onrender.com/bfhl";
 
       async function parseJsonResponse(response) {
         try {
@@ -155,7 +156,7 @@
         }
 
         try {
-          const response = await fetch("/bfhl", {
+          const response = await fetch(apiUrl, {
             method: "POST",
             headers: {
               "Content-Type": "application/json"
